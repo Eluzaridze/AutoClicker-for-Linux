@@ -46,7 +46,7 @@ jobs:
           DIST=dist/autoclicker
           mkdir -p "$DIST"
           cp target/release/autoclicker.exe "$DIST/"
-          ldd target/release/autoclicker.exe | awk '/\/mingw64\// {print $3}' | sort -u | while read -r dll; do
+          ldd target/release/autoclicker.exe | awk '/\/ucrt64\// {print $3}' | sort -u | while read -r dll; do
             cp "$dll" "$DIST/"
           done
           mkdir -p "$DIST/share/glib-2.0" "$DIST/share/icons" "$DIST/etc"
