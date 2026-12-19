@@ -38,6 +38,7 @@ pub struct HotkeyShared {
     pub capture: Mutex<CaptureState>,
 }
 
+#[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InputStatus {
     Ok,
@@ -396,8 +397,8 @@ mod windows {
     fn key_name(vk: u32) -> String {
         let vk = vk as u16;
         match vk {
-            VK_A..=VK_Z => format!("KEY_{}", (vk - VK_A) as u8 as char),
-            VK_0..=VK_9 => format!("KEY_{}", (vk - VK_0) as u8 as char),
+            VK_A..=VK_Z => format!("KEY_{}", (b'A' as u16 + (vk - VK_A)) as u8 as char),
+            VK_0..=VK_9 => format!("KEY_{}", (b'0' as u16 + (vk - VK_0)) as u8 as char),
             VK_F1..=VK_F24 => format!("KEY_F{}", vk - VK_F1 + 1),
             VK_BACK => "KEY_BACKSPACE".into(),
             VK_TAB => "KEY_TAB".into(),
