@@ -95,14 +95,14 @@ Run without installing:
 cargo run --release
 ```
 
-### Build from source on Windows (MSYS2 MINGW64)
+### Build from source on Windows (MSYS2 UCRT64)
 
-Install [MSYS2](https://www.msys2.org/), open the **MINGW64** shell, and run:
+Install [MSYS2](https://www.msys2.org/), open the **UCRT64** shell, and run:
 
 ```bash
-pacman -S --needed mingw-w64-x86_64-rust mingw-w64-x86_64-gcc \
-  mingw-w64-x86_64-pkgconf mingw-w64-x86_64-gtk4 \
-  mingw-w64-x86_64-libadwaita mingw-w64-x86_64-adwaita-icon-theme
+pacman -S --needed mingw-w64-ucrt-x86_64-rust mingw-w64-ucrt-x86_64-gcc \
+  mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-gtk4 \
+  mingw-w64-ucrt-x86_64-libadwaita mingw-w64-ucrt-x86_64-adwaita-icon-theme
 git clone https://github.com/Eluzaridze/AutoClicker-for-Linux.git
 cd AutoClicker-for-Linux
 cargo build --release

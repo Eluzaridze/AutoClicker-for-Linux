@@ -22,17 +22,17 @@ jobs:
       - name: Setup MSYS2
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-rust
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-gtk4
-            mingw-w64-x86_64-libadwaita
-            mingw-w64-x86_64-adwaita-icon-theme
-            mingw-w64-x86_64-gdk-pixbuf2
-            mingw-w64-x86_64-glib2
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme
+            mingw-w64-ucrt-x86_64-gdk-pixbuf2
+            mingw-w64-ucrt-x86_64-glib2
 
       - name: Build
         run: cargo build --release --locked
@@ -50,10 +50,10 @@ jobs:
             cp "$dll" "$DIST/"
           done
           mkdir -p "$DIST/share/glib-2.0" "$DIST/share/icons" "$DIST/etc"
-          cp -a /mingw64/share/glib-2.0/schemas "$DIST/share/glib-2.0/"
-          cp -a /mingw64/share/icons/Adwaita "$DIST/share/icons/" || true
-          cp -a /mingw64/etc/fonts "$DIST/etc/" || true
-          cp -a /mingw64/share/fontconfig "$DIST/share/" || true
+          cp -a /ucrt64/share/glib-2.0/schemas "$DIST/share/glib-2.0/"
+          cp -a /ucrt64/share/icons/Adwaita "$DIST/share/icons/" || true
+          cp -a /ucrt64/etc/fonts "$DIST/etc/" || true
+          cp -a /ucrt64/share/fontconfig "$DIST/share/" || true
           cat > "$DIST/autoclicker.bat" <<'BAT'
           @echo off
           setlocal
