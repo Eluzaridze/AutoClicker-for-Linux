@@ -289,6 +289,7 @@ impl Config {
     }
 }
 
+#[cfg(not(target_os = "windows"))]
 pub fn config_path() -> Option<PathBuf> {
     if let Ok(dir) = std::env::var("XDG_CONFIG_HOME") {
         if !dir.is_empty() {
@@ -301,6 +302,14 @@ pub fn config_path() -> Option<PathBuf> {
             .join("autoclicker")
             .join("config.json")
     })
+}
+
+#[cfg(target_os = "windows")]
+pub fn config_path() -> Option<PathBuf> {
+    std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("USERPROFILE").map(PathBuf::from))
+        .map(|dir| dir.join("autoclicker").join("config.json"))
 }
 
 pub fn load() -> Config {

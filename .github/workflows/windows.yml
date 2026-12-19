@@ -1,0 +1,78 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-rust
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-gtk4
+            mingw-w64-x86_64-libadwaita
+            mingw-w64-x86_64-adwaita-icon-theme
+            mingw-w64-x86_64-gdk-pixbuf2
+            mingw-w64-x86_64-glib2
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Bundle portable ZIP
+        run: |
+          set -euo pipefail
+          DIST=dist/autoclicker
+          mkdir -p "$DIST"
+          cp target/release/autoclicker.exe "$DIST/"
+          ldd target/release/autoclicker.exe | awk '/\/mingw64\// {print $3}' | sort -u | while read -r dll; do
+            cp "$dll" "$DIST/"
+          done
+          mkdir -p "$DIST/share/glib-2.0" "$DIST/share/icons" "$DIST/etc"
+          cp -a /mingw64/share/glib-2.0/schemas "$DIST/share/glib-2.0/"
+          cp -a /mingw64/share/icons/Adwaita "$DIST/share/icons/" || true
+          cp -a /mingw64/etc/fonts "$DIST/etc/" || true
+          cp -a /mingw64/share/fontconfig "$DIST/share/" || true
+          cat > "$DIST/autoclicker.bat" <<'BAT'
+          @echo off
+          setlocal
+          set "DIR=%~dp0"
+          set "GSETTINGS_SCHEMA_DIR=%DIR%share\glib-2.0\schemas"
+          set "XDG_DATA_DIRS=%DIR%share"
+          start "" "%DIR%autoclicker.exe"
+          BAT
+          cd dist
+          powershell.exe -NoProfile -Command "Compress-Archive -Path autoclicker -DestinationPath autoclicker-windows-x86_64.zip -Force"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: autoclicker-windows-x86_64
+          path: dist/autoclicker-windows-x86_64.zip
+
+      - name: Attach asset to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/autoclicker-windows-x86_64.zip

@@ -25,6 +25,7 @@ dependencies = [
  "libadwaita",
  "serde",
  "serde_json",
+ "windows-sys",
 ]
 
 [[package]]

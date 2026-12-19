@@ -1,102 +1,128 @@
 # Auto Clicker
 
-Автокликер для Linux (Wayland и X11) с нативным окном GTK4/libadwaita, глобальными горячими клавишами и случайными задержками между кликами. Интерфейс на русском и английском языках, тёмная тема включена по умолчанию.
+[Русская версия](README.ru.md)
 
-## Возможности
+A native auto clicker for **Linux (Wayland/X11)** and **Windows**, built with Rust, GTK4 and libadwaita. It supports global hotkeys, random delays, and has a bilingual interface (English/Russian) with a dark theme by default.
 
-- Интервал между кликами в миллисекундах.
-- Три режима задержки:
-  - **Фиксированный** — всегда базовый интервал;
-  - **± Разброс** — случайное значение в диапазоне `база ± разброс`;
-  - **Диапазон** — случайное значение от минимума до максимума.
-- Выбор кнопки мыши: левая, правая, средняя.
-- Глобальные горячие клавиши (работают в любом приложении):
-  - отдельный бинд **Старт**;
-  - отдельный бинд **Стоп**;
-  - отдельный бинд **Переключатель** (toggle).
-- Запись комбинаций прямо в окне: кнопка «Записать» → нажать клавиши; `Esc` отменяет запись.
-- Поддержка модификаторов: `Ctrl`, `Alt`, `Shift`, `Super`.
-- Клики выполняются в текущей позиции курсора (курсор не перемещается).
-- Счётчик кликов, статус работы, ручные кнопки «Старт»/«Стоп».
-- Два языка интерфейса: русский и английский. По умолчанию выбирается по локали системы (`LANG`), переключается в разделе «Интерфейс».
-- Тема оформления: системная, тёмная или светлая. По умолчанию — тёмная.
-- Настройки сохраняются в `~/.config/autoclicker/config.json`.
+## Features
 
-По умолчанию назначены клавиши: `F6` — старт, `F7` — стоп, `F8` — переключатель.
+- Click interval in milliseconds.
+- Three delay modes:
+  - **Fixed** — always the base interval;
+  - **± Jitter** — random value in the `base ± jitter` range;
+  - **Range** — random value between minimum and maximum.
+- Mouse button selection: left, right, middle.
+- Global hotkeys that work in any application:
+  - separate **Start** binding;
+  - separate **Stop** binding;
+  - separate **Toggle** binding.
+- Record shortcuts directly in the window: click **Record** and press the keys; `Esc` cancels recording.
+- Modifier support: `Ctrl`, `Alt`, `Shift`, `Super` (Windows key on Windows).
+- Clicks are performed at the current cursor position (the cursor does not move).
+- Click counter, running status, and manual **Start**/**Stop** buttons.
+- Two interface languages: Russian and English. The default is chosen from the system locale (`LANG` on Linux), and can be changed under **Interface**.
+- Theme: system, dark, or light. Dark is the default.
+- Settings are saved to `~/.config/autoclicker/config.json` on Linux and `%APPDATA%\autoclicker\config.json` on Windows.
 
-## Требования
+Default hotkeys: `F6` — start, `F7` — stop, `F8` — toggle.
 
-- Linux с установленными GTK4 и libadwaita (в EluArch уже есть).
-- Rust и Cargo для сборки.
-- Доступ к `/dev/uinput` для эмуляции мыши. Обычно уже разрешён через `uaccess` активной сессии.
-- Доступ к `/dev/input/event*` для чтения клавиатуры. Это даёт либо членство в группе `input`, либо ACL, который приложение запрашивает через sudo при старте.
+## Requirements
 
-### Доступ к клавиатуре
+### Linux
 
-При первом запуске, если клавиатура недоступна, приложение показывает окно с запросом пароля sudo. Пароль используется только для однократной команды:
+- Linux with GTK4 and libadwaita installed.
+- Rust and Cargo for building from source.
+- Access to `/dev/uinput` for mouse emulation. Usually already allowed via the active session's `uaccess` ACL.
+- Read access to `/dev/input/event*` for keyboard input. This is provided either by membership in the `input` group or by an ACL that the app requests via sudo at startup.
+
+On the first launch, if keyboard access is unavailable, the app shows a dialog asking for your sudo password. The password is used only to run the following one-time command:
 
 ```bash
 sudo sh -c 'setfacl -m "u:$USER":r /dev/input/event*'
 ```
 
-После этого глобальные горячие клавиши работают сразу, без перелогина. Альтернатива — добавить себя в группу `input` и перелогиниться:
+Global hotkeys then work immediately without logging out. Alternatively, add yourself to the `input` group and log in again:
 
 ```bash
 sudo usermod -aG input $USER
 ```
 
-Без доступа к клавиатуре приложение всё равно запускается: клики и кнопки «Старт»/«Стоп» работают, но глобальные горячие клавиши недоступны (в окне появится предупреждение с кнопкой «Ввести пароль»).
+Without keyboard access the app still starts: clicking and the **Start**/**Stop** buttons work, but global hotkeys are unavailable (a warning with an **Enter password** button is shown).
 
-## Установка из AUR (Arch Linux)
+### Windows
 
-Пакет `autoclicker` готовится к публикации в AUR. После публикации:
+- Windows 10/11 (64-bit).
+- No administrator rights or sudo are required: clicks use `SendInput`, and global hotkeys use a low-level keyboard hook (`WH_KEYBOARD_LL`).
+- Prebuilt Windows builds are published on the [Releases](https://github.com/Eluzaridze/AutoClicker-for-Linux/releases) page and as CI artifacts. The archive contains `autoclicker.exe`, required DLLs, and runtime data. Extract the whole folder and run `autoclicker.exe`.
+
+## Installation
+
+### AUR (Arch Linux)
+
+The `autoclicker` package is being prepared for AUR publication. Once published:
 
 ```bash
 yay -S autoclicker
 ```
 
-Пакет собирается из исходников этого репозитория: <https://github.com/Eluzaridze/AutoClicker-for-Linux>.
+The package is built from the sources in this repository: <https://github.com/Eluzaridze/AutoClicker-for-Linux>.
 
-## Сборка и установка из исходников
+### Build and install from source on Linux
 
 ```bash
-cd ~/Projects/autoclicker
+git clone https://github.com/Eluzaridze/AutoClicker-for-Linux.git
+cd AutoClicker-for-Linux
 ./install.sh
 ```
 
-Скрипт собирает release-бинарник и устанавливает:
+The script builds the release binary and installs:
 
-- `~/.local/bin/autoclicker` — исполняемый файл;
-- `~/.local/share/applications/io.github.eluzaridze.autoclicker.desktop` — ярлык в меню;
-- `~/.local/share/icons/hicolor/scalable/apps/io.github.eluzaridze.autoclicker.svg` — иконку.
+- `~/.local/bin/autoclicker` — executable;
+- `~/.local/share/applications/io.github.eluzaridze.autoclicker.desktop` — menu entry;
+- `~/.local/share/icons/hicolor/scalable/apps/io.github.eluzaridze.autoclicker.svg` — icon.
 
-Запуск: `~/.local/bin/autoclicker` или пункт **Auto Clicker** в меню приложений.
+Run it with `~/.local/bin/autoclicker` or the **Auto Clicker** menu entry.
 
-Удаление:
+Uninstall:
 
 ```bash
 ./install.sh --uninstall
 ```
 
-Запуск без установки:
+Run without installing:
 
 ```bash
 cargo run --release
 ```
 
-## Использование
+### Build from source on Windows (MSYS2 MINGW64)
 
-1. Запустите приложение.
-2. Задайте интервал и режим задержки.
-3. При необходимости переназначьте горячие клавиши кнопкой «Записать», а также выберите язык и тему в разделе «Интерфейс».
-4. Нажмите «Старт» в окне или глобальную клавишу старта — кликер начнёт кликать в текущей позиции курсора.
-5. Остановите кнопкой «Стоп» или глобальной клавишей стопа/переключателя.
+Install [MSYS2](https://www.msys2.org/), open the **MINGW64** shell, and run:
 
-Клики не «залипают»: при остановке или закрытии окна кнопка мыши всегда отпускается.
+```bash
+pacman -S --needed mingw-w64-x86_64-rust mingw-w64-x86_64-gcc \
+  mingw-w64-x86_64-pkgconf mingw-w64-x86_64-gtk4 \
+  mingw-w64-x86_64-libadwaita mingw-w64-x86_64-adwaita-icon-theme
+git clone https://github.com/Eluzaridze/AutoClicker-for-Linux.git
+cd AutoClicker-for-Linux
+cargo build --release
+```
 
-## Конфигурация
+The executable is `target/release/autoclicker.exe`. The GitHub Actions workflow in `.github/workflows/windows.yml` shows how to bundle the DLLs and runtime files into a portable ZIP archive.
 
-Файл `~/.config/autoclicker/config.json` создаётся и обновляется автоматически. Пример:
+## Usage
+
+1. Launch the app.
+2. Set the interval and delay mode.
+3. Optionally rebind hotkeys with the **Record** button, and choose the language and theme under **Interface**.
+4. Press **Start** in the window or the global start hotkey — the clicker starts clicking at the current cursor position.
+5. Stop with the **Stop** button or the global stop/toggle hotkey.
+
+Clicks never get stuck: when stopping or closing the window, the mouse button is always released.
+
+## Configuration
+
+The file `~/.config/autoclicker/config.json` (on Windows `%APPDATA%\autoclicker\config.json`) is created and updated automatically. Example:
 
 ```json
 {
@@ -116,44 +142,46 @@ cargo run --release
 
 - `mode`: `fixed`, `jitter`, `range`.
 - `button`: `left`, `right`, `middle`.
-- `key`: имя клавиши evdev (например, `KEY_F6`, `KEY_A`, `KEY_SPACE`).
-- `mods`: список модификаторов (`ctrl`, `alt`, `shift`, `super`).
-- `language`: `ru` или `en`.
-- `theme`: `system`, `dark` или `light` (по умолчанию `dark`).
+- `key`: key name in evdev-style notation (for example `KEY_F6`, `KEY_A`, `KEY_SPACE`); the same names are used on both platforms.
+- `mods`: list of modifiers (`ctrl`, `alt`, `shift`, `super`).
+- `language`: `ru` or `en`.
+- `theme`: `system`, `dark`, or `light` (default `dark`).
 
-## Как это работает
+## How it works
 
-- **Клики.** Создаётся виртуальная мышь через `/dev/uinput` (имя устройства `autoclicker-virtual-mouse`) с относительными осями и кнопками мыши. Нажатие и отпускание кнопки отправляются через evdev-события, поэтому координаты курсора не меняются.
-- **Горячие клавиши.** Отдельный поток перечисляет клавиатуры в `/dev/input` и читает события через `evdev`. Устройство с именем `autoclicker-virtual-mouse` игнорируется, чтобы кликер не реагировал на собственные события. Автоповтор клавиш не учитывается — срабатывает только физическое нажатие.
-- **Wayland.** Схема не зависит от X11: эмуляция ввода идёт через ядро (`uinput`), поэтому работает в COSMIC, GNOME, KDE и других Wayland-композиторах.
+- **Clicks (Linux).** A virtual mouse is created via `/dev/uinput` (device name `autoclicker-virtual-mouse`) with relative axes and mouse buttons. Button press/release events are sent through evdev, so the cursor coordinates do not change.
+- **Hotkeys (Linux).** A separate thread enumerates keyboards in `/dev/input` and reads events through `evdev`. The `autoclicker-virtual-mouse` device is ignored so the clicker does not react to its own events. Key auto-repeat is ignored — only physical presses trigger actions.
+- **Wayland.** The approach does not depend on X11: input emulation goes through the kernel (`uinput`), so it works in COSMIC, GNOME, KDE, and other Wayland compositors.
+- **Windows.** Clicks are sent via `SendInput`, and global hotkeys are intercepted with a low-level keyboard hook (`WH_KEYBOARD_LL`). No administrator rights are needed.
 
-## Тесты
+## Tests
 
 ```bash
 cargo test
 ```
 
-Unit-тесты проверяют расчёт интервалов (включая границы и минимум 1 мс), сериализацию конфигурации и отображение горячих клавиш.
+Unit tests cover interval sampling (including bounds and the 1 ms minimum), config serialization, and hotkey labels.
 
-Есть интеграционный тест, который создаёт виртуальную мышь и виртуальную клавиатуру, проверяет клики, горячие клавиши и запись комбинации. Для него нужен доступ к `/dev/input` (группа `input`):
+On Linux there is an integration test that creates a virtual mouse and virtual keyboard and checks clicks, hotkeys, and shortcut recording. It requires access to `/dev/input` (the `input` group):
 
 ```bash
 cargo test -- --ignored --nocapture
 ```
 
-## Структура проекта
+## Project structure
 
 ```
 src/
-├── main.rs      — запуск GTK-приложения, интеграционный тест
-├── config.rs    — модель настроек, JSON, горячие клавиши
-├── clicker.rs   — поток кликера, uinput-мышь, расчёт задержек
-├── hotkeys.rs   — глобальный перехват клавиш, запись комбинаций
-├── i18n.rs      — строки интерфейса на русском и английском
-└── ui.rs        — окно GTK4/libadwaita, тема и переключение языка
+├── main.rs      — GTK application entry point, Linux integration test
+├── config.rs    — settings model, JSON, hotkeys
+├── clicker.rs   — clicker thread, uinput/SendInput mouse, delay sampling
+├── hotkeys.rs   — global hotkey capture (evdev / WH_KEYBOARD_LL)
+├── i18n.rs      — Russian and English UI strings
+└── ui.rs        — GTK4/libadwaita window, theme and language switching
 assets/
 └── autoclicker.svg
 autoclicker.desktop
 LICENSE            — Apache-2.0
 install.sh
+.github/workflows/ — CI and Windows build
 ```

@@ -1,6 +1,10 @@
 use crate::config::{Config, DelayMode, MouseButton};
-use anyhow::{Context, Result};
+use anyhow::Result;
+#[cfg(target_os = "linux")]
+use anyhow::Context;
+#[cfg(target_os = "linux")]
 use evdev::uinput::VirtualDevice;
+#[cfg(target_os = "linux")]
 use evdev::{AttributeSet, EventType, InputEvent, KeyCode, RelativeAxisCode};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -8,7 +12,15 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
+#[cfg(target_os = "linux")]
 pub const VIRTUAL_DEVICE_NAME: &str = "autoclicker-virtual-mouse";
+
+#[cfg(target_os = "linux")]
+pub type PlatformDevice = VirtualDevice;
+
+#[cfg(target_os = "windows")]
+#[derive(Debug)]
+pub struct PlatformDevice;
 
 #[derive(Debug, Clone, Copy)]
 pub struct ClickParams {
@@ -83,7 +95,8 @@ pub struct ClickerHandle {
     pub error: Arc<Mutex<Option<ClickerError>>>,
 }
 
-pub fn create_virtual_device() -> Result<VirtualDevice> {
+#[cfg(target_os = "linux")]
+pub fn create_device() -> Result<PlatformDevice> {
     let mut keys = AttributeSet::<KeyCode>::new();
     keys.insert(KeyCode::BTN_LEFT);
     keys.insert(KeyCode::BTN_RIGHT);
@@ -106,7 +119,12 @@ pub fn create_virtual_device() -> Result<VirtualDevice> {
     Ok(device)
 }
 
-pub fn spawn(device: Option<VirtualDevice>, params: Arc<RwLock<ClickParams>>) -> ClickerHandle {
+#[cfg(target_os = "windows")]
+pub fn create_device() -> Result<PlatformDevice> {
+    Ok(PlatformDevice)
+}
+
+pub fn spawn(device: Option<PlatformDevice>, params: Arc<RwLock<ClickParams>>) -> ClickerHandle {
     let (tx, rx) = mpsc::channel();
     let running = Arc::new(AtomicBool::new(false));
     let clicks = Arc::new(AtomicU64::new(0));
@@ -141,6 +159,7 @@ pub fn spawn(device: Option<VirtualDevice>, params: Arc<RwLock<ClickParams>>) ->
     }
 }
 
+#[cfg(target_os = "linux")]
 fn button_code(button: MouseButton) -> KeyCode {
     match button {
         MouseButton::Left => KeyCode::BTN_LEFT,
@@ -149,10 +168,57 @@ fn button_code(button: MouseButton) -> KeyCode {
     }
 }
 
-fn emit_button(device: &mut VirtualDevice, button: MouseButton, pressed: bool) -> std::io::Result<()> {
+#[cfg(target_os = "linux")]
+fn emit_button(
+    device: &mut PlatformDevice,
+    button: MouseButton,
+    pressed: bool,
+) -> std::io::Result<()> {
     let code = button_code(button);
     let event = InputEvent::new(EventType::KEY.0, code.0, i32::from(pressed));
     device.emit(&[event])
+}
+
+#[cfg(target_os = "windows")]
+fn mouse_flags(button: MouseButton, pressed: bool) -> u32 {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP,
+        MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP,
+    };
+    match (button, pressed) {
+        (MouseButton::Left, true) => MOUSEEVENTF_LEFTDOWN,
+        (MouseButton::Left, false) => MOUSEEVENTF_LEFTUP,
+        (MouseButton::Right, true) => MOUSEEVENTF_RIGHTDOWN,
+        (MouseButton::Right, false) => MOUSEEVENTF_RIGHTUP,
+        (MouseButton::Middle, true) => MOUSEEVENTF_MIDDLEDOWN,
+        (MouseButton::Middle, false) => MOUSEEVENTF_MIDDLEUP,
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn emit_button(
+    _device: &mut PlatformDevice,
+    button: MouseButton,
+    pressed: bool,
+) -> std::io::Result<()> {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEINPUT,
+    };
+    let input = INPUT {
+        r#type: INPUT_MOUSE,
+        Anonymous: INPUT_0 {
+            mi: MOUSEINPUT {
+                dwFlags: mouse_flags(button, pressed),
+                ..Default::default()
+            },
+        },
+    };
+    let sent = unsafe { SendInput(1, &input, std::mem::size_of::<INPUT>() as i32) };
+    if sent == 1 {
+        Ok(())
+    } else {
+        Err(std::io::Error::last_os_error())
+    }
 }
 
 enum WaitOutcome {
@@ -183,7 +249,7 @@ fn set_error(error: &Mutex<Option<ClickerError>>, value: ClickerError) {
 }
 
 fn clicker_loop(
-    mut device: Option<VirtualDevice>,
+    mut device: Option<PlatformDevice>,
     params: Arc<RwLock<ClickParams>>,
     rx: Receiver<Command>,
     running: Arc<AtomicBool>,
@@ -337,10 +403,26 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn mouse_buttons_map_to_evdev_codes() {
         assert_eq!(button_code(MouseButton::Left), KeyCode::BTN_LEFT);
         assert_eq!(button_code(MouseButton::Right), KeyCode::BTN_RIGHT);
         assert_eq!(button_code(MouseButton::Middle), KeyCode::BTN_MIDDLE);
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn mouse_buttons_map_to_windows_flags() {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+            MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN,
+            MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP,
+        };
+        assert_eq!(mouse_flags(MouseButton::Left, true), MOUSEEVENTF_LEFTDOWN);
+        assert_eq!(mouse_flags(MouseButton::Left, false), MOUSEEVENTF_LEFTUP);
+        assert_eq!(mouse_flags(MouseButton::Right, true), MOUSEEVENTF_RIGHTDOWN);
+        assert_eq!(mouse_flags(MouseButton::Right, false), MOUSEEVENTF_RIGHTUP);
+        assert_eq!(mouse_flags(MouseButton::Middle, true), MOUSEEVENTF_MIDDLEDOWN);
+        assert_eq!(mouse_flags(MouseButton::Middle, false), MOUSEEVENTF_MIDDLEUP);
     }
 }

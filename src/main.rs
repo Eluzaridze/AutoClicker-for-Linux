@@ -16,7 +16,7 @@ fn main() -> glib::ExitCode {
     app.run()
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "linux"))]
 mod tests {
     use crate::clicker::{self, ClickParams, Command};
     use crate::config::{BindingKind, DelayMode, Hotkey, Modifier, MouseButton};
@@ -74,7 +74,7 @@ mod tests {
     #[test]
     #[ignore = "требует доступ к /dev/input (группа input)"]
     fn end_to_end_clicks_and_hotkeys() {
-        let device = clicker::create_virtual_device().expect("uinput mouse");
+        let device = clicker::create_device().expect("uinput mouse");
         let params = Arc::new(RwLock::new(ClickParams {
             mode: DelayMode::Fixed,
             base_ms: 40,

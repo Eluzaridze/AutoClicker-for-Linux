@@ -231,7 +231,7 @@ pub fn build_ui(app: &adw::Application) {
     let params = Arc::new(RwLock::new(ClickParams::from_config(&initial)));
 
     let mut initial_banner: Option<BannerKind> = None;
-    let device = match clicker::create_virtual_device() {
+    let device = match clicker::create_device() {
         Ok(device) => Some(device),
         Err(err) => {
             initial_banner = Some(BannerKind::Startup(format!("{err:#}")));
