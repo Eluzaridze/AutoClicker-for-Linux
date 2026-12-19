@@ -1,6 +1,6 @@
 [package]
 name = "autoclicker"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Auto clicker for Linux and Windows with global hotkeys and random delays"
 license = "Apache-2.0"
