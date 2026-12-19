@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Auto Clicker
+Name[ru]=Авто-кликер
+Comment=Auto clicker with global hotkeys and random delays
+Comment[ru]=Автокликер с глобальными горячими клавишами и случайными задержками
+Exec=autoclicker
+Icon=io.github.eluzaridze.autoclicker
+Terminal=false
+Categories=Utility;
+Keywords=click;autoclicker;mouse;кликер;автокликер;
+StartupNotify=true
