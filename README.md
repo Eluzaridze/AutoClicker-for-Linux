@@ -53,7 +53,7 @@ Without keyboard access the app still starts: clicking and the **Start**/**Stop*
 
 - Windows 10/11 (64-bit).
 - No administrator rights or sudo are required: clicks use `SendInput`, and global hotkeys use a low-level keyboard hook (`WH_KEYBOARD_LL`).
-- Prebuilt Windows builds are published on the [Releases](https://github.com/Eluzaridze/AutoClicker-for-Linux/releases) page and as CI artifacts. The archive contains `autoclicker.exe`, required DLLs, and runtime data. Extract the whole folder and run `autoclicker.exe`.
+- Prebuilt Windows builds are published on the [Releases](https://github.com/Eluzaridze/AutoClicker-for-Linux/releases) page and as CI artifacts. The archive contains `autoclicker.exe`, required DLLs, and runtime data. Extract the whole folder and run `autoclicker.bat` (it sets the required runtime paths before launching `autoclicker.exe`).
 
 ## Installation
 
