@@ -57,14 +57,6 @@ Without keyboard access the app still starts: clicking and the **Start**/**Stop*
 
 ## Installation
 
-### AUR (Arch Linux)
-
-The `autoclicker` package is being prepared for AUR publication. Once published:
-
-```bash
-yay -S autoclicker
-```
-
 The package is built from the sources in this repository: <https://github.com/Eluzaridze/AutoClicker-for-Linux>.
 
 ### Build and install from source on Linux
